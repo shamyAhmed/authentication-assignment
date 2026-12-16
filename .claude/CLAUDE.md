@@ -1,0 +1,82 @@
+# Authentication assignment
+
+Full-stack take-home: a module that lets a user sign up, sign in and see a protected page. Monorepo with two independent apps.
+
+| Folder | What | Stack |
+| --- | --- | --- |
+| `frontend/` | Web app | Next.js (App Router), React, TypeScript |
+| `backend/` | REST API | NestJS, MongoDB, TypeScript |
+| `design-handoff/` | Design reference: screens, tokens, scenes. **Local only, git-ignored** | — |
+| `requirements/` | The brief (PDF). **Local only, git-ignored** | — |
+
+## Scope
+
+Build what the brief asks for, nothing more, unless the user says otherwise. Delivery speed is scored.
+
+**Frontend**
+- Sign up: email, name, password, validated per [Field rules](#field-rules).
+- Sign in: email, password.
+- Application page: shows exactly "Welcome to the application." plus a logout button.
+
+**Backend**
+- NestJS + MongoDB.
+- Sign up and sign in endpoints that enforce the same field rules as the frontend.
+- At least one protected endpoint.
+
+**Deliverables**
+- `README.md`: how to install, configure and run the repo.
+- `AI.md` (mandatory): which parts were AI-assisted, which prompts and approaches worked, what had to be corrected, and where we decided differently from the AI's suggestion.
+
+**Bonus, once the core works:** logging, error handling, tests, basic CI, API docs.
+
+**Out of scope:** the handoff also designs forgot password, verify code and new password screens. Don't build them unless the user asks.
+
+Scored on: functionality, production-readiness (security, maintainability), code quality, delivery speed.
+
+## Working in the apps
+
+- Before reading, planning or editing anything in `frontend/` or `backend/`, read that folder's `CLAUDE.md` first, plus any files it imports (`@AGENTS.md`). Those files hold the stack-specific rules; this file only covers what spans both.
+- If a task touches both apps (for example a new endpoint and the screen that calls it), read both folders' `CLAUDE.md` before starting.
+- Run commands from the app's own folder (`cd frontend` / `cd backend`). Each app has its own `package.json` and lockfile; there is no root workspace.
+- `design-handoff/` and `requirements/` are not committed. Never import from or link to them in app code; copy any asset the app needs (tokens, SVGs) into the app.
+
+## Contract between frontend and backend
+
+This section is the single source of truth for what both apps must agree on. There is no shared package, so this is what keeps them in sync.
+
+### Topology
+
+- The browser only talks to the Next.js app. Next.js proxies `/api/*` to the backend (rewrite), so there is one origin and no CORS.
+- The backend is private in deployment, but it still validates, authenticates and rate-limits every request as if it were public. Never rely on "only Next.js can reach it".
+- The proxy forwards the client IP (`X-Forwarded-For`); the backend trusts it only from the proxy, for logging and rate limiting.
+
+### Response shape
+
+- Success responses return the resource itself as JSON, with no `{ data: ... }` wrapper.
+- User: `{ "id": string, "email": string, "name": string, "createdAt": string /* ISO 8601 */ }`. Never include the password or its hash.
+- JSON keys are camelCase.
+
+### Field rules
+
+Same rules, same messages, in both apps. The frontend validates for the user's experience; the backend validates for security and is the authority.
+
+| Field | Rule |
+| --- | --- |
+| Email | Trimmed and lowercased before validating and storing. Valid email format. Unique (database index, not just a check in code). |
+| Name | Trimmed. 3–50 characters. |
+| Password | Not trimmed. 8–128 characters, with at least one uppercase letter, one lowercase letter, one number and one special character. |
+
+The password rules are stricter than the brief (which asks for a letter, a number and a special character); they still satisfy it.
+
+### Local environment
+
+| App | Port | Variables |
+| --- | --- | --- |
+| `frontend/` | 3000 | `BACKEND_URL` (server-only, used by the proxy; never `NEXT_PUBLIC_`) |
+| `backend/` | 3001 | `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` |
+
+Each app has a committed `.env.example` listing every variable it reads, with safe placeholder values. Real `.env` files are never committed.
+
+### Changing the contract
+
+Any change to this section means updating both apps in the same commit and updating this section. If the code and this section disagree, this section is right and the code is a bug.

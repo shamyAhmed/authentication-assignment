@@ -1,0 +1,27 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+.next/
+out/
+
+# Environment (commit .env.example files only)
+.env
+.env.*
+!.env.example
+
+# Claude Code: commit shared config, ignore personal overrides
+.claude/settings.local.json
+
+# Not for the public repo
+# Brief is marked "Internal" by the recruiter
+requirements/Full_Stack_Test_Task.pdf
+# Design handoff: local reference only
+design-handoff/
+
+# OS / editor
+.DS_Store
+*.log
+.vscode/
+.idea/
