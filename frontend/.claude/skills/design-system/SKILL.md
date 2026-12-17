@@ -36,7 +36,7 @@ Custom utilities, also in `globals.css`:
 | Title | `font-heading text-title` | Code digits, section titles |
 | Body | `text-body text-ash text-pretty` | Intro text |
 | Action | `text-body font-bold` | Buttons and main links |
-| Label | `text-small font-semibold text-steel` | Field labels, Show/Hide |
+| Label | `text-small font-semibold text-steel` | Field labels |
 | Small | `text-small` | Errors, checklist, legal text |
 
 - Body font is Figtree everywhere else; `<body>` gets `font-body bg-paper text-steel` (in `globals.css`).
@@ -81,7 +81,7 @@ Each primitive: one file, named export, `cn()` for class merging, `cva` for vari
 - No placeholders as labels.
 
 ### Password field
-- Text field with a Show/Hide toggle inside: input `pe-19` (76px); toggle `absolute end-1 top-1 w-16 h-11 text-small font-semibold text-moss bg-transparent rounded-stone`.
+- Text field with an icon toggle inside: input `pe-13` (52px); toggle `absolute end-1 top-1 grid size-11 place-items-center text-moss hover:text-moss-dark bg-transparent rounded-stone` (44px, the minimum touch target). Icons from `icons.tsx`: `EyeIcon` (an almond with the ornament's diamond as pupil) while the password is hidden, `EyeClosedIcon` while it's shown: the icon shows what pressing does. No visible text.
 - Toggle is `type="button"`, keeps focus in the input (`onMouseDown` preventDefault), `aria-label="Show password"` / `"Hide password"` (the name says what pressing does). No `aria-pressed`: with a changing name it would state the state twice.
 - One field. Never a "confirm password" field.
 - `autoComplete="current-password"` on log in, `"new-password"` on register and new password.
