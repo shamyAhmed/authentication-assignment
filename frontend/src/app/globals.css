@@ -1,49 +1,86 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@import "tailwindcss";
+
+/*
+ * Design tokens ("the valley"). Default colors and breakpoints are removed,
+ * so only design values exist as utilities. See the design-system skill.
+ */
+@theme {
+  /* Colors */
+  --color-*: initial;
+  --color-paper: #f8f9f6; /* page background */
+  --color-mist: #e8ede8; /* picture background, secondary button hover */
+  --color-steel: #2a2f33; /* main button, text */
+  --color-moss: #3f5e4c; /* links, focus ring, met rules */
+  --color-moss-dark: #2a4234; /* hovered links */
+  --color-ash: #525c5c; /* supporting text */
+  --color-white: #ffffff; /* field background */
+  --color-outline: #78857f; /* field border */
+  --color-brass: #b98a35; /* thin line inside the main button */
+  --color-error: #9b2c2c;
+  --color-error-tint: #f5e6e3;
+  --color-rule: #a9b2ad; /* heading divider line */
+  --color-ornament: #d69a3a; /* heading divider diamond */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Type scale: four sizes, the same on every screen width */
+  --text-heading: 2.5rem;
+  --text-heading--line-height: 1.15;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+
+  /* Spacing: 4px base, so p-4 = 16px = --space-4 */
+  --spacing: 4px;
+  --spacing-control: 52px; /* h-control: fields and buttons */
+  --spacing-code: 64px; /* h-code: one code digit box */
+  --spacing-touch: 44px; /* min-h-touch: smallest tappable area */
+  --container-form: 408px; /* max-w-form */
+
+  /* Shape */
+  --radius-stone: 2px;
+  --shadow-brass: inset 0 0 0 4px var(--color-steel), inset 0 0 0 5px var(--color-brass);
+
+  /* Breakpoints */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 600px; /* the form stops growing */
+  --breakpoint-desktop: 920px; /* two columns */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Fonts: next/font variables, switched per language (see src/lib/fonts.ts). */
+:root {
+  --font-heading-stack: var(--font-marcellus), "Palatino Linotype", Palatino, serif;
+  --font-body-stack: var(--font-figtree), "Segoe UI", system-ui, sans-serif;
+}
+
+:root:lang(ar) {
+  --font-heading-stack: var(--font-reem-kufi), var(--font-marcellus), serif;
+  --font-body-stack: var(--font-plex-arabic), var(--font-figtree), system-ui, sans-serif;
+}
+
+@theme inline {
+  --font-heading: var(--font-heading-stack);
+  --font-body: var(--font-body-stack);
+}
+
+/* Field and code-box border: 1.5px has no utility in the default scale. */
+@utility border-field {
+  border-width: 1.5px;
+}
+
+/* The design's focus ring, on every focusable element. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--color-moss);
+    outline-offset: 2px;
   }
 }
 
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+@layer base {
+  body {
+    @apply bg-paper font-body text-body text-steel antialiased;
   }
 }
