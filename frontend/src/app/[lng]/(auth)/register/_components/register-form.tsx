@@ -8,6 +8,7 @@ import { useT } from "next-i18next/client";
 import { Form } from "@/components/form/form";
 import { FormPasswordField } from "@/components/form/form-password-field";
 import { FormTextField } from "@/components/form/form-text-field";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { SubmitButton } from "@/components/form/submit-button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { signUp } from "@/features/auth/actions";
@@ -27,8 +28,6 @@ export function RegisterForm() {
     reValidateMode: "onChange", // once shown, an error clears as soon as the field is right
     defaultValues: { name: "", email: "", password: "" },
   });
-  const { resetField } = form;
-
   // The checklist and the scene's stones use the same rule definitions as the schema.
   const rules = useMemo(
     () =>
@@ -61,8 +60,10 @@ export function RegisterForm() {
     setScene({ progress: parts.filter(Boolean).length / parts.length, runes });
   }, [name, email, password, setScene]);
 
-  // Navigating away hides this page instead of unmounting it: never keep a password there.
-  useLayoutEffect(() => () => resetField("password"), [resetField]);
+  // Navigating away hides this page instead of unmounting it: come back to a fresh
+  // form, with no errors, no alert and never a password.
+  useResetOnHide(form, ["password"]);
+  useLayoutEffect(() => () => setFailed(false), []);
 
   async function onValid(values: SignUpValues) {
     setFailed(false);

@@ -9,6 +9,7 @@ import { Form } from "@/components/form/form";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormPasswordField } from "@/components/form/form-password-field";
 import { FormTextField } from "@/components/form/form-text-field";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { SubmitButton } from "@/components/form/submit-button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { signIn, type AuthResult } from "@/features/auth/actions";
@@ -30,8 +31,6 @@ export function LoginForm() {
     reValidateMode: "onChange", // once shown, an error clears as soon as the field is right
     defaultValues: { email: "", password: "", remember: false },
   });
-  const { resetField } = form;
-
   // The sun rises with each correct part (email, password) and sets after a wrong log in.
   const [email, password] = useWatch({ control: form.control, name: ["email", "password"] });
   useEffect(() => {
@@ -40,8 +39,10 @@ export function LoginForm() {
     setScene({ progress });
   }, [email, password, failure, setScene]);
 
-  // Navigating away hides this page instead of unmounting it: never keep a password there.
-  useLayoutEffect(() => () => resetField("password"), [resetField]);
+  // Navigating away hides this page instead of unmounting it: come back to a fresh
+  // form, with no errors, no alert and never a password.
+  useResetOnHide(form, ["password"]);
+  useLayoutEffect(() => () => setFailure(null), []);
 
   async function onValid(values: SignInValues) {
     setFailure(null);
