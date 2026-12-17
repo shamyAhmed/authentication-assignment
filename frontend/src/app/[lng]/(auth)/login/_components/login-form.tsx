@@ -58,7 +58,13 @@ export function LoginForm() {
   return (
     <Form form={form} onSubmit={onValid}>
       {failure && (
-        <FormAlert>{failure === "mismatch" ? t("login.mismatch") : tCommon("errors.unknown")}</FormAlert>
+        <FormAlert>
+          {failure === "mismatch"
+            ? t("login.mismatch")
+            : failure === "tooManyAttempts"
+              ? tCommon("errors.tooManyAttempts")
+              : tCommon("errors.unknown")}
+        </FormAlert>
       )}
       <FormTextField
         name="email"

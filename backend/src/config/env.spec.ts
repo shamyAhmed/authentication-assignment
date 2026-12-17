@@ -2,6 +2,7 @@ import { envSchema } from './env.js';
 
 const base = {
   MONGODB_URI: 'mongodb://localhost:27017/auth',
+  REDIS_URL: 'redis://localhost:6379',
   JWT_SECRET: 'j'.repeat(40),
   PASSWORD_PEPPER_V1: 'a'.repeat(40),
 };
@@ -20,7 +21,7 @@ describe('envSchema', () => {
 
   it('collects every pepper version, ignoring empty ones', () => {
     const env = envSchema.parse({ ...base, PASSWORD_PEPPER_V2: 'b'.repeat(40), PASSWORD_PEPPER_V3: '' });
-    expect([...env.PASSWORD_PEPPERS.keys()].sort()).toEqual([1, 2]);
+    expect([...env.PASSWORD_PEPPERS.keys()].sort((a, b) => a - b)).toEqual([1, 2]);
     expect(env.PASSWORD_PEPPERS.get(2)).toBe('b'.repeat(40));
   });
 

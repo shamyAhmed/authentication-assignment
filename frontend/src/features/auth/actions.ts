@@ -7,7 +7,7 @@ import { clearSession, saveSession, type Session } from "./session";
 /** What a submit function tells its form. Forms handle every branch. */
 export type AuthResult =
   | { ok: true }
-  | { ok: false; reason: "mismatch" | "emailTaken" | "unknown" };
+  | { ok: false; reason: "mismatch" | "emailTaken" | "tooManyAttempts" | "unknown" };
 
 type FailureReason = Extract<AuthResult, { ok: false }>["reason"];
 
@@ -18,13 +18,13 @@ export async function signIn(values: SignInValues): Promise<AuthResult> {
   const parsed = signInSchema.safeParse(values);
   if (!parsed.success) return UNKNOWN;
   const { remember, ...credentials } = parsed.data;
-  return authenticate("/auth/sign-in", credentials, remember, { 401: "mismatch" });
+  return authenticate("/auth/sign-in", credentials, remember, { 401: "mismatch", 429: "tooManyAttempts" });
 }
 
 export async function signUp(values: SignUpValues): Promise<AuthResult> {
   const parsed = signUpSchema.safeParse(values);
   if (!parsed.success) return UNKNOWN;
-  return authenticate("/auth/sign-up", parsed.data, true, { 409: "emailTaken" });
+  return authenticate("/auth/sign-up", parsed.data, true, { 409: "emailTaken", 429: "tooManyAttempts" });
 }
 
 export async function signOut(): Promise<void> {

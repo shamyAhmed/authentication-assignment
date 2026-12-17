@@ -29,6 +29,12 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
     MONGODB_URI: z.url({ protocol: /^mongodb(\+srv)?$/ }),
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    /**
+     * Express "trust proxy": X-Forwarded-For is believed only from these
+     * addresses. Default: loopback and private networks, where Next.js runs.
+     */
+    TRUST_PROXY: z.string().min(1).default('loopback, uniquelocal'),
     JWT_SECRET: secret,
     /** In seconds once parsed. */
     JWT_EXPIRES_IN: duration.prefault('1d'),
@@ -63,6 +69,8 @@ export const envSchema = z
       NODE_ENV: env.NODE_ENV,
       PORT: env.PORT,
       MONGODB_URI: env.MONGODB_URI,
+      REDIS_URL: env.REDIS_URL,
+      TRUST_PROXY: env.TRUST_PROXY,
       JWT_SECRET: env.JWT_SECRET,
       JWT_EXPIRES_IN: env.JWT_EXPIRES_IN,
       /** Every configured pepper by version; the highest is current. */

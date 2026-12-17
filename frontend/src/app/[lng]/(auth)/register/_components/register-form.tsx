@@ -20,7 +20,8 @@ export function RegisterForm() {
   const { t: tCommon } = useT("common");
   const router = useRouter();
   const setScene = useSetScene();
-  const [failed, setFailed] = useState(false);
+  /** A form-level failure; a taken email shows on its field instead. */
+  const [failure, setFailure] = useState<"tooManyAttempts" | "unknown" | null>(null);
 
   const form = useForm({
     resolver: zodResolver(signUpSchema),
@@ -63,17 +64,17 @@ export function RegisterForm() {
   // Navigating away hides this page instead of unmounting it: come back to a fresh
   // form, with no errors, no alert and never a password.
   useResetOnHide(form, ["password"]);
-  useLayoutEffect(() => () => setFailed(false), []);
+  useLayoutEffect(() => () => setFailure(null), []);
 
   async function onValid(values: SignUpValues) {
-    setFailed(false);
+    setFailure(null);
     const result = await signUp(values);
     if (!result.ok) {
       if (result.reason === "emailTaken") {
         // A field error, not an alert: it's the email that needs changing.
         form.setError("email", { message: "emailTaken" }, { shouldFocus: true });
       } else {
-        setFailed(true);
+        setFailure(result.reason === "tooManyAttempts" ? "tooManyAttempts" : "unknown");
       }
       return;
     }
@@ -83,7 +84,11 @@ export function RegisterForm() {
 
   return (
     <Form form={form} onSubmit={onValid}>
-      {failed && <FormAlert>{tCommon("errors.unknown")}</FormAlert>}
+      {failure && (
+        <FormAlert>
+          {tCommon(failure === "tooManyAttempts" ? "errors.tooManyAttempts" : "errors.unknown")}
+        </FormAlert>
+      )}
       <FormTextField name="name" label={t("fields.name")} autoComplete="name" />
       <FormTextField
         name="email"

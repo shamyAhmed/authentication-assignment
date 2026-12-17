@@ -49,7 +49,7 @@ This section is the single source of truth for what both apps must agree on. The
 - The browser only talks to the Next.js app. Next.js is a backend-for-frontend: its server calls the backend server to server (`BACKEND_URL`), so there is one origin and no CORS.
 - Sessions: the backend issues a stateless access token (JWT, HS256, payload `{ sub: userId }` only). Next.js stores it in an httpOnly, `SameSite=Lax` cookie (Secure in production) and sends it to the backend as `Authorization: Bearer <token>`. The browser never reads the token; Next.js stores no session.
 - The backend is private in deployment, but it still validates, authenticates and rate-limits every request as if it were public. Never rely on "only Next.js can reach it".
-- The proxy forwards the client IP (`X-Forwarded-For`); the backend trusts it only from the proxy, for logging and rate limiting.
+- Next.js forwards the client IP in `X-Forwarded-For` (the last entry it received, the address the nearest proxy saw); the backend trusts the header only from the addresses in `TRUST_PROXY`, for rate limiting and logs. In production, Next.js sits behind a proxy that appends to `X-Forwarded-For`, so clients can't forge it.
 
 ### Response shape
 
@@ -63,11 +63,13 @@ This section is the single source of truth for what both apps must agree on. The
 
 | Method and path | Auth | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| `POST /auth/sign-up` | Public | `{ email, name, password }`, full field rules | 201 Session (signed in at once) | 400 invalid, 409 email taken |
-| `POST /auth/sign-in` | Public | `{ email, password }`; password only required | 200 Session | 400 invalid, 401 any wrong email or password (never says which) |
+| `POST /auth/sign-up` | Public | `{ email, name, password }`, full field rules | 201 Session (signed in at once) | 400 invalid, 409 email taken, 429 |
+| `POST /auth/sign-in` | Public | `{ email, password }`; password only required | 200 Session | 400 invalid, 401 any wrong email or password (never says which), 429 |
 | `GET /users/me` | Bearer | none | 200 User | 401 missing, invalid or expired token, or deleted user |
 
 Every route needs a bearer token unless the backend marks it `@Public()`.
+
+Rate limits (fixed windows, counted in Redis; every attempt counts): sign-in 20 per 15 minutes per IP and 10 per 15 minutes per email; sign-up 10 per hour per IP. Past a limit: 429 with `Retry-After` (seconds). If Redis is down, requests go through unlimited and the backend logs it.
 
 ### Field rules
 
@@ -94,7 +96,7 @@ The password rules are stricter than the brief (which asks for a letter, a numbe
 | App | Port | Variables |
 | --- | --- | --- |
 | `frontend/` | 3000 | `BACKEND_URL` (server-only, used by the proxy; never `NEXT_PUBLIC_`) |
-| `backend/` | 3001 | `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `PASSWORD_PEPPER_V<n>` (one per pepper version, at least `_V1`) |
+| `backend/` | 3001 | `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `PASSWORD_PEPPER_V<n>` (one per pepper version, at least `_V1`), `REDIS_URL`, `TRUST_PROXY` (optional) |
 
 Each app has a committed `.env.example` listing every variable it reads, with safe placeholder values. Real `.env` files are never committed.
 
