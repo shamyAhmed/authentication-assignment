@@ -36,6 +36,8 @@ services:
       MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongo:27017/auth?authSource=admin
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      # One line per pepper version; add PASSWORD_PEPPER_V2 here when rotating.
+      PASSWORD_PEPPER_V1: ${PASSWORD_PEPPER_V1:?set PASSWORD_PEPPER_V1 in .env}
     ports:
       # Direct API access during development (Swagger, Bruno); bound to localhost only.
       - "127.0.0.1:${BACKEND_HOST_PORT:-3001}:3001"

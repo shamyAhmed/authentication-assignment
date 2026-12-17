@@ -1,3 +1,4 @@
+import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
@@ -9,6 +10,8 @@ async function bootstrap() {
   });
   // SIGTERM closes the MongoDB connection and in-flight work cleanly.
   app.enableShutdownHooks();
+  // Validates every parameter that declares a schema (@Body({ schema })); 400 otherwise.
+  app.useGlobalPipes(new StandardSchemaValidationPipe());
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   await app.listen(config.get('PORT', { infer: true }));
 }
