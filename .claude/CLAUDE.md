@@ -88,3 +88,38 @@ Each app has a committed `.env.example` listing every variable it reads, with sa
 ### Changing the contract
 
 Any change to this section means updating both apps in the same commit and updating this section. If the code and this section disagree, this section is right and the code is a bug.
+
+## Commits
+
+### One unit of work per commit
+
+- A commit holds exactly one logically related unit of work: one feature slice, one fix, one refactor, one config change. Everything in it changes for the same reason.
+- Never put more than one unit in a commit. If the staged changes need "and" to describe them, split them (`git add -p` or by path).
+- Keep a unit whole: the code, its tests and the docs it changes go in the same commit. A contract change updates both apps in one commit (see [Changing the contract](#changing-the-contract)).
+- Every commit leaves the touched app building, linting and passing its tests.
+- Formatting-only or file-move changes go in their own commit, never mixed with behavior changes.
+- Before committing, review `git diff --staged`: no stray files, debug code, secrets or `.env` files.
+
+### Message format
+
+[Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<scope>): <summary>
+
+<body: optional>
+```
+
+- **type**: `feat` (new behavior), `fix` (bug fix), `refactor` (no behavior change), `test`, `docs`, `style` (formatting only), `build` (dependencies, Docker, build tooling), `ci`, `chore` (anything else).
+- **scope**: `frontend`, `backend`, or `repo` for root-level changes. Leave it out only when a change truly spans everything.
+- **summary**: imperative mood ("add", not "added"), lowercase, no trailing period, at most 72 characters. Say what changes, not how.
+- **body**: wrap at 72 characters. Explain why, and anything a reviewer could not tell from the diff. A list is fine.
+
+Examples:
+
+```
+feat(backend): add sign-up endpoint with field validation
+fix(frontend): keep focus on first invalid field after submit
+build(backend): remove hosted telemetry packages
+docs(repo): add setup steps to README
+```
