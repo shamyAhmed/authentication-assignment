@@ -10,6 +10,7 @@
   },
   "validation": {
     "email": "Enter an email like name@example.com.",
+    "emailTaken": "An account with this email already exists. Log in instead.",
     "nameRequired": "Enter your name.",
     "nameLength": "Use 3 to 50 characters for your name.",
     "passwordRequired": "Enter your password.",

@@ -133,17 +133,17 @@ const form = useForm({
 
 ## The submit seam: `src/features/auth/actions.ts`
 
-```ts
-export type AuthResult = { ok: true } | { ok: false; reason: 'mismatch' | 'unknown' }
+Server Actions (`"use server"`), the only code that calls the backend (through `lib/backend.ts`, server-only):
 
-export async function signIn(values: SignInValues): Promise<AuthResult>
-export async function signUp(values: SignUpValues): Promise<AuthResult>
-export async function requestCode(values: ForgotValues): Promise<AuthResult>
-export async function verifyCode(values: CodeValues): Promise<AuthResult>
-export async function setNewPassword(values: NewPasswordValues): Promise<AuthResult>
+```ts
+export type AuthResult = { ok: true } | { ok: false; reason: 'mismatch' | 'emailTaken' | 'unknown' }
+
+export async function signIn(values: SignInValues): Promise<AuthResult>  // 401 → mismatch
+export async function signUp(values: SignUpValues): Promise<AuthResult>  // 409 → emailTaken
+export async function signOut(): Promise<void>
 ```
 
-- Until a function is wired to the backend, it's a placeholder that waits ~600ms (so the loading state is visible) and returns `{ ok: true }`. Mark placeholders with one comment.
-- Forms depend only on these signatures. Wiring the backend later changes this file, not the forms.
-- Forms handle every `AuthResult` branch now (mismatch → form alert `auth:login.mismatch` and scene back to 0; unknown → form alert `common:errors.unknown`), even though the placeholders only return `ok`.
+- Each action re-validates its input with the same schema (Server Actions are public endpoints), calls the backend, and on success stores the access token in the httpOnly `session` cookie (`features/auth/session.ts`). "Keep me logged in" unticked makes it a browser-session cookie.
+- Forms depend only on these signatures and handle every `AuthResult` branch: mismatch → form alert `auth:login.mismatch` and scene back to 0; emailTaken → error on the email field (`validation.emailTaken`), focused; unknown → form alert `common:errors.unknown`.
 - Success navigation keeps the language: `` router.replace(`/${lng}/welcome`) ``.
+- Signed-in screens call `getCurrentUser(lng)` (`features/auth/session.ts`) behind `<Suspense>`: it checks the token with the backend and redirects to log in. The proxy also redirects requests without a session cookie for the segments in `PROTECTED_SEGMENTS`; add new signed-in routes there.

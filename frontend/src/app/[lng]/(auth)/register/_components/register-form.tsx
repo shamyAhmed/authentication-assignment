@@ -69,7 +69,12 @@ export function RegisterForm() {
     setFailed(false);
     const result = await signUp(values);
     if (!result.ok) {
-      setFailed(true);
+      if (result.reason === "emailTaken") {
+        // A field error, not an alert: it's the email that needs changing.
+        form.setError("email", { message: "emailTaken" }, { shouldFocus: true });
+      } else {
+        setFailed(true);
+      }
       return;
     }
     form.reset();

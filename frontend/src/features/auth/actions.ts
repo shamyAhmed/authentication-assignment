@@ -1,23 +1,60 @@
-import type { SignInValues, SignUpValues } from "./schemas";
+"use server";
+
+import { backendFetch } from "@/lib/backend";
+import { signInSchema, signUpSchema, type SignInValues, type SignUpValues } from "./schemas";
+import { clearSession, saveSession, type Session } from "./session";
 
 /** What a submit function tells its form. Forms handle every branch. */
-export type AuthResult = { ok: true } | { ok: false; reason: "mismatch" | "unknown" };
+export type AuthResult =
+  | { ok: true }
+  | { ok: false; reason: "mismatch" | "emailTaken" | "unknown" };
 
-const PLACEHOLDER_DELAY_MS = 600;
+type FailureReason = Extract<AuthResult, { ok: false }>["reason"];
 
-// Placeholders until the backend is wired: they wait, so the loading state shows,
-// then succeed. Wiring changes this file only; the forms depend on the signatures.
-async function placeholder(): Promise<AuthResult> {
-  await new Promise((resolve) => setTimeout(resolve, PLACEHOLDER_DELAY_MS));
-  return { ok: true };
-}
+const UNKNOWN: AuthResult = { ok: false, reason: "unknown" };
 
 export async function signIn(values: SignInValues): Promise<AuthResult> {
-  void values;
-  return placeholder();
+  // Server Actions are public endpoints: never trust what the form sent.
+  const parsed = signInSchema.safeParse(values);
+  if (!parsed.success) return UNKNOWN;
+  const { remember, ...credentials } = parsed.data;
+  return authenticate("/auth/sign-in", credentials, remember, { 401: "mismatch" });
 }
 
 export async function signUp(values: SignUpValues): Promise<AuthResult> {
-  void values;
-  return placeholder();
+  const parsed = signUpSchema.safeParse(values);
+  if (!parsed.success) return UNKNOWN;
+  return authenticate("/auth/sign-up", parsed.data, true, { 409: "emailTaken" });
+}
+
+export async function signOut(): Promise<void> {
+  // The token is stateless: dropping the cookie is the sign-out.
+  await clearSession();
+}
+
+async function authenticate(
+  path: string,
+  body: object,
+  persistent: boolean,
+  failures: Partial<Record<number, FailureReason>>,
+): Promise<AuthResult> {
+  let response: Response;
+  try {
+    response = await backendFetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    console.error(`POST ${path} failed`, error);
+    return UNKNOWN;
+  }
+
+  if (response.ok) {
+    await saveSession((await response.json()) as Session, persistent);
+    return { ok: true };
+  }
+  const reason = failures[response.status];
+  if (!reason) console.error(`POST ${path} answered ${response.status}`);
+  return { ok: false, reason: reason ?? "unknown" };
 }
