@@ -35,7 +35,7 @@ Copy lives in `src/i18n/locales/{en,ar}/auth.json`, one object per screen (`logi
 - Fields: Email (`type="email"`, `autoComplete="email"`), Password (Show/Hide, `autoComplete="current-password"`).
 - Row: "Keep me logged in" checkbox (start), "Forgot password?" link → `/forgot-password` (end), `flex flex-wrap justify-between`.
 - Button: "Log in", loading "Logging in…". Success → `/welcome` (`router.replace`).
-- Footer: "New here?" + "Create an account" → `/register`.
+- Footer: "New here?" + "Register" → `/register`.
 - Scene progress: valid email, non-empty password (2 parts). Back to 0 when the mismatch alert shows.
 
 ### `/register`

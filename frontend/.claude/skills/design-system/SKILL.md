@@ -70,7 +70,7 @@ Each primitive: one file, named export, `cn()` for class merging, `cva` for vari
 
 ### Link
 - Inline (e.g. "Forgot password?"): `text-moss underline underline-offset-3 font-semibold hover:text-moss-dark`, `inline-flex items-center min-h-touch`.
-- Switch screen ("Create an account", "Log in"): same, `font-bold`, centered under the form after a muted lead-in ("New here?") in `text-ash`.
+- Switch screen ("Register", "Log in"): same, `font-bold`, centered under the form after a muted lead-in ("New here?") in `text-ash`.
 - Back ("Back to log in", "Use a different email"): arrow icon instead of underline, `no-underline gap-2 font-semibold self-start`.
 - Internal links use `next/link`.
 
