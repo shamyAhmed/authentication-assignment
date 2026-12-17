@@ -5,6 +5,7 @@ build/
 coverage/
 .next/
 out/
+*.tsbuildinfo
 
 # Environment (commit .env.example files only)
 .env
@@ -25,3 +26,6 @@ design-handoff/
 *.log
 .vscode/
 .idea/
+
+# Browser automation output
+.playwright-mcp/
