@@ -1,0 +1,70 @@
+# Local development stack: MongoDB + backend + frontend, with hot reload.
+#
+#   cp .env.example .env      # once
+#   docker compose up --build
+#
+# After changing dependencies (package.json), recreate the node_modules volumes:
+#   docker compose up --build --renew-anon-volumes
+
+name: authentication-assignment
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+    ports:
+      # Host access for tools like Compass; bound to localhost only.
+      - "127.0.0.1:${MONGO_HOST_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    environment:
+      PORT: 3001
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongo:27017/auth?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+    ports:
+      # Direct API access during development (Swagger, Bruno); bound to localhost only.
+      - "127.0.0.1:${BACKEND_HOST_PORT:-3001}:3001"
+    volumes:
+      # Source code from the host: edits trigger a rebuild in watch mode.
+      - ./backend:/app
+      # Keep the container's own dependencies, not the host's. dist/ is not
+      # isolated: Nest deletes it before each build, which fails on a mount point.
+      - /app/node_modules
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      BACKEND_URL: http://backend:3001
+    ports:
+      - "${FRONTEND_HOST_PORT:-3000}:3000"
+    volumes:
+      # Source code from the host: edits hot-reload in the browser.
+      - ./frontend:/app
+      # Keep the container's own dependencies and build output, not the host's.
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
