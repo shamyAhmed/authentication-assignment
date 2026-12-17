@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Welcome",
+    "description": "Sign up, sign in and pick up where you left off."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "validation": {
+    "email": "Enter an email like name@example.com.",
+    "nameRequired": "Enter your name.",
+    "nameLength": "Use 3 to 50 characters for your name.",
+    "passwordRequired": "Enter your password.",
+    "passwordRules": "Add the items marked in red below.",
+    "passwordTooLong": "Use 128 characters or fewer.",
+    "code": "Enter all 6 digits from the email."
+  },
+  "passwordField": {
+    "showLabel": "Show password",
+    "hideLabel": "Hide password"
+  },
+  "passwordChecklist": {
+    "title": "Your password needs:",
+    "met": "met",
+    "notMet": "not met",
+    "rules": {
+      "length": "8+ characters",
+      "upper": "Uppercase",
+      "lower": "Lowercase",
+      "number": "Number",
+      "symbol": "Symbol"
+    }
+  },
+  "codeInput": {
+    "label": "6-digit code",
+    "digit": "Digit {{index}} of {{total}}"
+  },
+  "errors": {
+    "unknown": "Something went wrong. Try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "heading": "This path leads nowhere",
+    "intro": "The page you’re looking for doesn’t exist or has moved.",
+    "back": "Back to log in"
+  }
+}
