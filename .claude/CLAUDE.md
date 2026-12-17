@@ -64,9 +64,17 @@ Same rules, same messages, in both apps. The frontend validates for the user's e
 | --- | --- |
 | Email | Trimmed and lowercased before validating and storing. Valid email format. Unique (database index, not just a check in code). |
 | Name | Trimmed. 3–50 characters. |
-| Password | Not trimmed. 8–128 characters, with at least one uppercase letter, one lowercase letter, one number and one special character. |
+| Password | Not trimmed. 8–128 characters, with at least one uppercase letter, one lowercase letter, one number and one special character, as defined below. |
 
-The password rules are stricter than the brief (which asks for a letter, a number and a special character); they still satisfy it.
+The password rules are stricter than the brief (which asks for a letter, a number and a special character); they still satisfy it. Both apps use exactly these character classes (JavaScript regex syntax):
+
+| Rule | Pattern | Notes |
+| --- | --- | --- |
+| Length | 8–128 characters | Length in UTF-16 code units (`string.length`) |
+| Uppercase | `/[A-Z]/` | Latin only: Arabic has no letter case |
+| Lowercase | `/[a-z]/` | Latin only |
+| Number | `/[0-9]/` | ASCII digits only; Arabic-Indic digits (٠-٩) don't count |
+| Symbol | `/[^\p{L}\p{N}\p{M}\s]/u` | Anything that isn't a letter, digit or combining mark (any script) or whitespace |
 
 ### Local environment
 
